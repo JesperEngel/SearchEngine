@@ -1,8 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using Shared;
 using Shared.Model;
+using System.Collections.Generic;
 
-namespace ConsoleSearch
-{
+
+namespace Shared;
+
     public interface IDatabase
     {
         /// <summary>
@@ -36,4 +38,3 @@ namespace ConsoleSearch
         /// </summary>
         List<string> WordsFromIds(List<int> wordIds);
     }
-}

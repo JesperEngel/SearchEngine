@@ -1,15 +1,12 @@
-﻿using System;
-namespace Shared.Model
+﻿namespace Shared.Model;
+
+public class BEDocument
 {
-    public class BEDocument
-    {
-        public int mId;
+    public int mId;
 
-        public String mUrl;
+    public string mUrl;
 
-        public String mIdxTime;
+    public string mIdxTime;
 
-        public String mCreationTime;
-
-    }
+    public string mCreationTime;
 }

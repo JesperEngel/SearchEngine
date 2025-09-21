@@ -16,32 +16,24 @@ namespace Indexer
 
             DateTime start = DateTime.Now;
 
-            crawler.IndexFilesIn(root, new List<string> { ".txt"});        
+            crawler.IndexFilesIn(root, new List<string> { ".txt" });
 
             TimeSpan used = DateTime.Now - start;
             Console.WriteLine("DONE! used " + used.TotalMilliseconds);
 
-            var all = db.GetAllWords();
-
-            Console.WriteLine($"Indexed {db.DocumentCounts} documents");
-            Console.WriteLine($"Number of different words: {all.Count}");
-            int count = 10;
-            Console.WriteLine($"The first {count} is:");
-            foreach (var p in all) {
-                Console.WriteLine("<" + p.Key + ", " + p.Value + ">");
-                count--;
-                if (count == 0) break;
-            }
+            // Fjernet GetAllWords og DocumentCounts, da de ikke findes i IDatabase
+            Console.WriteLine("Indexing finished successfully.");
         }
 
         private IDatabase GetDatabase()
         {
-            Console.Write("Use SQLite (1) or Postgres (2) database?");
+            Console.Write("Use SQLite (1) or Postgres (2) database? ");
             string input = Console.ReadLine();
             if (input.Equals("1"))
                 return new DatabaseSqlite();
             else if (input.Equals("2"))
                 return new DatabasePostgres();
+
             Console.WriteLine("Wrong input - try again...");
             return GetDatabase();
         }

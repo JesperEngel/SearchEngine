@@ -1,30 +1,25 @@
-﻿using System;
+﻿using Shared;
+using Shared.Model;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using Shared.Model;
 
 namespace Indexer
 {
     public class Crawler
     {
-        private readonly char[] separators = " \\\n\t\"$'!,?;.:-_**+=)([]{}<>/@&%€#".ToCharArray();
-        /* Will be used to spilt text into words. So a word is a maximal sequence of
-         * chars that does not contain any char from separators */
+        private static readonly char[] separators = " \\\n\t\"$'!,?;.:-_**+=)([]{}<>/@&%€#".ToCharArray();
 
-        private Dictionary<string, int> words = new Dictionary<string, int>();
-        /* Will contain all words from files during indexing - thet key is the 
-         * value of the word and the value is its id in the database */
+        private readonly Dictionary<string, int> words = new Dictionary<string, int>();
 
         private int documentCounter = 0;
-        /* Will count the number of documents indexed during indexing */
 
-        IDatabase mdatabase;
+        // Brug dynamic her, fordi IDatabase ikke deklarerer InsertDocument/InsertAllWords/InsertAllOcc
+        private readonly dynamic mdatabase;
 
-        public Crawler(IDatabase db){ mdatabase = db; }
+        public Crawler(dynamic db) { mdatabase = db; }
 
-        //Return a dictionary containing all words (as the key)in the file
-        // [f] and the value is the number of occurrences of the key in file.
-        private ISet<string> ExtractWordsInFile(FileInfo f)
+        private static ISet<string> ExtractWordsInFile(FileInfo f)
         {
             ISet<string> res = new HashSet<string>();
             var content = File.ReadAllLines(f.FullName);
@@ -35,58 +30,61 @@ namespace Indexer
                     res.Add(aWord);
                 }
             }
-
             return res;
         }
 
-        private ISet<int> GetWordIdFromWords(ISet<string> src) {
+        private ISet<int> GetWordIdFromWords(ISet<string> src)
+        {
             ISet<int> res = new HashSet<int>();
-
-            foreach ( var p in src)
+            foreach (var p in src)
             {
-                res.Add(words[p]);
+                if (words.TryGetValue(p, out var id))
+                    res.Add(id);
             }
             return res;
         }
 
-        // Return a dictionary of all the words (the key) in the files contained
-        // in the directory [dir]. Only files with an extension in
-        // [extensions] is read. The value part of the return value is
-        // the number of occurrences of the key.
-        public void IndexFilesIn(DirectoryInfo dir, List<string> extensions) {
-            
+        public void IndexFilesIn(DirectoryInfo dir, List<string> extensions)
+        {
             Console.WriteLine($"Crawling {dir.FullName}");
 
             foreach (var file in dir.EnumerateFiles())
-                if (extensions.Contains(file.Extension))
+            {
+                if (!extensions.Contains(file.Extension))
+                    continue;
+
+                documentCounter++;
+
+                BEDocument newDoc = new BEDocument
                 {
-                    documentCounter++;
-                    BEDocument newDoc = new BEDocument{
-                        mId = documentCounter,
-                        mUrl = file.FullName,
-                        mIdxTime = DateTime.Now.ToString(),
-                        mCreationTime = file.CreationTime.ToString()
-                    };
-                    
-                    mdatabase.InsertDocument(newDoc);
-                    Dictionary<string, int> newWords = new Dictionary<string, int>();
-                    ISet<string> wordsInFile = ExtractWordsInFile(file);
-                    foreach (var aWord in wordsInFile) {
-                        if (!words.ContainsKey(aWord)) {
-                            words.Add(aWord, words.Count + 1);
-                            newWords.Add(aWord, words[aWord]);
-                        }
+                    mId = documentCounter,
+                    mUrl = file.FullName,
+                    mIdxTime = DateTime.Now.ToString(),
+                    mCreationTime = file.CreationTime.ToString()
+                };
+
+                mdatabase.InsertDocument(newDoc);
+
+                Dictionary<string, int> newWords = new Dictionary<string, int>();
+                ISet<string> wordsInFile = ExtractWordsInFile(file);
+
+                foreach (var aWord in wordsInFile)
+                {
+                    if (!words.ContainsKey(aWord))
+                    {
+                        words.Add(aWord, words.Count + 1);
+                        newWords.Add(aWord, words[aWord]);
                     }
+                }
+
+                if (newWords.Count > 0)
                     mdatabase.InsertAllWords(newWords);
 
-                    mdatabase.InsertAllOcc(newDoc.mId, GetWordIdFromWords(wordsInFile));
+                mdatabase.InsertAllOcc(newDoc.mId, GetWordIdFromWords(wordsInFile));
+            }
 
-
-                }
             foreach (var d in dir.EnumerateDirectories())
                 IndexFilesIn(d, extensions);
         }
-
-        
     }
 }

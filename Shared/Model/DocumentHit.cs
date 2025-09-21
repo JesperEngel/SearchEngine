@@ -1,9 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Shared;
 using Shared.Model;
+using System;
+using System.Collections.Generic;
 
-namespace ConsoleSearch
-{
+
+namespace Shared.Model;
+
     public class DocumentHit
     {
         public DocumentHit(BEDocument doc, int noOfHits, List<string> missing)
@@ -19,4 +21,4 @@ namespace ConsoleSearch
 
         public List<string> Missing { get;  }
     }
-}
+

@@ -1,22 +1,21 @@
-using System.Collections.Generic;
-using Shared.Model;
-using Npgsql;
 using Shared;
-namespace Indexer;
+using Shared.Model;
+using System;
+using System.Collections.Generic;
+using Npgsql;
 
-public class DatabasePostgres : IDatabase
+namespace Indexer
 {
-    private NpgsqlConnection _connection;
+    public class DatabasePostgres : IDatabase
+    {
+        private NpgsqlConnection _connection;
 
-    public DatabasePostgres()
+        public DatabasePostgres()
         {
-            
             _connection = new NpgsqlConnection();
             _connection.ConnectionString = Paths.POSTGRES_DATABASE;
-                
             _connection.Open();
 
-            
             Execute("DROP TABLE IF EXISTS Occ");
 
             Execute("DROP TABLE IF EXISTS document");
@@ -54,8 +53,6 @@ public class DatabasePostgres : IDatabase
                 paramId.ParameterName = "id";
                 command.Parameters.Add(paramId);
 
-                // Insert all entries in the res
-
                 foreach (var p in res)
                 {
                     paramName.Value = p.Key;
@@ -77,19 +74,16 @@ public class DatabasePostgres : IDatabase
 
                 var paramwordId = command.CreateParameter();
                 paramwordId.ParameterName = "wordId";
-
                 command.Parameters.Add(paramwordId);
 
                 var paramDocId = command.CreateParameter();
                 paramDocId.ParameterName = "docId";
                 paramDocId.Value = docId;
-
                 command.Parameters.Add(paramDocId);
 
                 foreach (var p in wordIds)
                 {
                     paramwordId.Value = p;
-
                     command.ExecuteNonQuery();
                 }
 
@@ -131,7 +125,6 @@ public class DatabasePostgres : IDatabase
             insertCmd.Parameters.Add(pCreationTime);
 
             insertCmd.ExecuteNonQuery();
-
         }
 
         public Dictionary<string, int> GetAllWords()
@@ -147,7 +140,6 @@ public class DatabasePostgres : IDatabase
                 {
                     var id = reader.GetInt32(0);
                     var w = reader.GetString(1);
-
                     res.Add(w, id);
                 }
             }
@@ -174,4 +166,32 @@ public class DatabasePostgres : IDatabase
                 return -1;
             }
         }
+
+        // ----- IDatabase implementation -----
+        public List<int> GetWordIds(string[] query, out List<string> outIgnored)
+        {
+            outIgnored = new List<string>();
+            throw new NotImplementedException();
+        }
+
+        public BEDocument GetDocDetails(int docId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public List<KeyValuePair<int, int>> GetDocuments(List<int> wordIds)
+        {
+            throw new NotImplementedException();
+        }
+
+        public List<int> getMissing(int docId, List<int> wordIds)
+        {
+            throw new NotImplementedException();
+        }
+
+        public List<string> WordsFromIds(List<int> wordIds)
+        {
+            throw new NotImplementedException();
+        }
+    }
 }

@@ -1,9 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Shared;
 using Shared.Model;
+using System;
+using System.Collections.Generic;
 
-namespace ConsoleSearch
-{
+
+namespace Shared.Model;
+
     /*
      * A data class representing the result of a search.
      * Hits is the total number of documents containing at least one word from the query.
@@ -33,4 +35,4 @@ namespace ConsoleSearch
 
         public TimeSpan TimeUsed { get;  }
     }
-}
+

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Search.Core;
+using System;
 
 namespace ConsoleSearch
 {
