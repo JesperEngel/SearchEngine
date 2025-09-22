@@ -17,6 +17,8 @@ namespace Indexer
             connectionStringBuilder.Mode = SqliteOpenMode.ReadWriteCreate;
             connectionStringBuilder.DataSource = Paths.SQLITE_DATABASE;
 
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Paths.SQLITE_DATABASE)!);
+
             _connection = new SqliteConnection(connectionStringBuilder.ConnectionString);
             _connection.Open();
 
